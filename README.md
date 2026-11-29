@@ -64,6 +64,28 @@ To the Kollate workspace you signed in to, attributed to you. Your organisation'
 read your captured conversations - that is what "organisational memory" means, and it is
 worth knowing rather than discovering.
 
+## Add a conversation to a Brain
+
+Starting with plugin 0.4.92:
+
+| Action | Claude Code | Codex |
+|---|---|---|
+| Add to a Brain | `/kollate:brain` | `$kollate:brain` |
+| Exclude from a Brain | `/kollate:no-brain` | `$kollate:no-brain` |
+
+Run the command in the conversation you want to organize. Open the returned link and sign in
+if needed. Choose the workspace if the conversation was saved in more than one, then select
+an existing Brain or enter a name and choose **Create and add**. A new Brain is private to you
+until you share it. Excluding uses the same picker and keeps the conversation out of the chosen
+Brain even when its automatic rules match.
+
+These commands require an already saved conversation. They do not start recording or backfill
+history, and generating the link does not change membership. The link is generated offline;
+the signed-in picker needs a connection. If the host cannot identify the current conversation,
+use the saved conversation's Brains menu in Kollate.
+
+After updating the plugin, restart Claude Code or Codex to discover the new commands.
+
 ## Turning it off
 
 Disconnect the machine from **Connect** in Kollate. It stops being accepted immediately, on
