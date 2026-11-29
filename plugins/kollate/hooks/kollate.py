@@ -732,7 +732,7 @@ def cmd_brain(verb: str, arguments: list[str]) -> int:
     # parent's id. A Brain action must always name the conversation in THIS host.
     names = (("CODEX_THREAD_ID", "CODEX_SESSION_ID") if args.source == "codex"
              else ("CLAUDE_SESSION_ID", "CLAUDE_CODE_SESSION_ID"))
-    session = args.session if args.session is not None else next(
+    session = args.session or next(
         (os.environ[name].strip() for name in names if os.environ.get(name, "").strip()), "")
     if not re.fullmatch(r"[A-Za-z0-9_-]{8,160}", session):
         print(KMARK + "Could not identify this conversation. Run the command inside the "

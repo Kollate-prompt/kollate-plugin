@@ -53,6 +53,16 @@ class BrainCommands(unittest.TestCase):
             self.assertEqual(code, 1)
             self.assertNotIn('/brain-action', text)
 
+    def test_empty_claude_argument_uses_host_session_but_malformed_argument_fails(self):
+        env = {'CLAUDE_CODE_SESSION_ID': 'claude-session', 'CODEX_THREAD_ID': 'outer-thread'}
+        for verb in ['brain', 'no-brain']:
+            code, text = self.run_command(verb, ['--source', 'claude_code', '--session', ''], env)
+            self.assertEqual(code, 0)
+            self.assertIn('source=claude_code&session=claude-session', text)
+            code, text = self.run_command(verb, ['--source', 'claude_code', '--session', 'bad'], env)
+            self.assertEqual(code, 1)
+            self.assertNotIn('/brain-action', text)
+
     def test_invalid_or_missing_identity_fails_without_a_link(self):
         for session in ['', 'short', '${CLAUDE_SESSION_ID}', 'x' * 161, 'session-123&action=exclude', 'session-123\n']:
             code, text = self.run_command(args=['--source', 'claude_code', '--session', session])
