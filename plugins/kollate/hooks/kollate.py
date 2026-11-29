@@ -720,6 +720,41 @@ def this_session() -> str:
     return ""
 
 
+def cmd_brain(verb: str, arguments: list[str]) -> int:
+    """An offline handoff to the signed-in picker, never a capture or membership write."""
+    import argparse
+
+    parser = argparse.ArgumentParser(prog=f"kollate.py {verb}")
+    parser.add_argument("--source", choices=("claude_code", "codex"), default=host())
+    parser.add_argument("--session")
+    args = parser.parse_args(arguments)
+    # Do not use this_session's cross-host fallback: a nested host can inherit its
+    # parent's id. A Brain action must always name the conversation in THIS host.
+    names = (("CODEX_THREAD_ID", "CODEX_SESSION_ID") if args.source == "codex"
+             else ("CLAUDE_SESSION_ID", "CLAUDE_CODE_SESSION_ID"))
+    session = args.session or next(
+        (os.environ[name].strip() for name in names if os.environ.get(name, "").strip()), "")
+    if not re.fullmatch(r"[A-Za-z0-9_-]{8,160}", session):
+        print(KMARK + "Could not identify this conversation. Run the command inside the "
+              "conversation, or select the saved conversation in Kollate and use its Brains menu.")
+        return 1
+
+    endpoint = safe_api_base(credentials()["endpoint"])
+    if not endpoint:
+        print(KMARK + "The Kollate address is invalid. Reconnect Kollate and try again.")
+        return 1
+    fragment = urllib.parse.urlencode({
+        "source": args.source, "session": session,
+        "action": "add" if verb == "brain" else "exclude",
+    })
+    label = "Add to Brain" if verb == "brain" else "Exclude from Brain"
+    print(f"{KMARK}{label}: {endpoint}/brain-action#{fragment}")
+    choice = "choose a Brain or use Create and add" if verb == "brain" else "choose a Brain"
+    print(f"Open the link, sign in if needed, and {choice}. The conversation must "
+          "already be saved in Kollate. Nothing changes until you confirm in the picker.")
+    return 0
+
+
 def cmd_pause(scope: str) -> int:
     state = read_json(pause_path(), {})
     now = time.time()
@@ -2359,6 +2394,9 @@ def state_unwritable(verb: str, problem: OSError) -> int:
 
 def main() -> int:
     verb = sys.argv[1] if len(sys.argv) > 1 else "capture"
+
+    if verb in ("brain", "no-brain"):
+        return cmd_brain(verb, sys.argv[2:])
 
     if verb == "capture":
         note_hook_ran()
